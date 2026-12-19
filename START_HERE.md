@@ -43,6 +43,18 @@ The example assumes a fresh starter catalog. Each comma separates two inputs. Pr
 | Review low stock | 6, 2 | Products with five or fewer units appear. |
 | Review recent changes | 7 | Newest events appear first. |
 
+## Add 8, remove 3, add 7
+
+Start with an empty practice cart using `make demo`. Product 112 is a Blue Gel Pen with 17 units in stock. Enter the values separately. Press Enter at the return prompt after each row.
+
+| Cart action | Inputs | Units in cart |
+|---|---|---|
+| Add eight | 3, 4, 112, 8 | 8 |
+| Remove three | 3, 5, 112, 3 | 5 |
+| Add seven more | 3, 4, 112, 7 | 12 |
+
+Option 1 inside the cart sets the exact quantity. Options 4 and 5 change it by the amount entered. Removing all remaining units deletes the line. Choose 3 then 2 to undo the last edit.
+
 ## Other controls
 
 - Main menu 2 manages inventory. Choose 1 to add a product, 2 to replace its details, or 3 to delete after confirmation. The first new ID is 201. Use a name of up to 28 characters and a category of up to 16.

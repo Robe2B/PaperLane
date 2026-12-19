@@ -124,6 +124,23 @@ void Store::validateCart(const std::vector<CartItem>& items) const {
     }
 }
 
+int Store::quantityOf(int id) const {
+    for (auto item : cart) {
+        if (item.id == id) {
+            return item.quantity;
+        }
+    }
+    return 0;
+}
+
+long long Store::unitCount() const {
+    long long total = 0;
+    for (auto item : cart) {
+        total += item.quantity;
+    }
+    return total;
+}
+
 void Store::setQuantity(int id, int quantity) {
     const auto& product = find(id);
     if (quantity < 0 || quantity > product.stock) {

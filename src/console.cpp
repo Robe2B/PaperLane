@@ -160,18 +160,35 @@ void Console::cart() {
              << item.quantity << " x " << p.price << "  =  PKR " << 1LL * p.price * item.quantity
              << '\n';
     }
-    cout << teal << "\n  Total    PKR " << store.cartTotal() << reset
-         << "\n\n  1  Set quantity (0 removes)    2  Undo edit    3  Checkout    0  Back\n";
+    cout << teal << "\n  Units: " << store.unitCount() << "    Total    PKR " << store.cartTotal()
+         << reset << "\n\n  1  Set quantity (0 removes)    2  Undo edit    3  Checkout\n"
+         << "  4  Add units                   5  Remove units 0  Back\n";
     int choice = number("Choice > ");
     if (choice == 0) {
         return;
     }
     Store next = store;
-    if (choice == 1) {
+    if (choice == 1 || choice == 4 || choice == 5) {
         int id = number("Product ID > ");
         const auto& product = store.find(id);
-        cout << "  " << product.name << "  /  " << product.stock << " available\n";
-        next.setQuantity(id, number("New total quantity > "));
+        int current = store.quantityOf(id);
+        cout << "  " << product.name << "  /  In cart: " << current
+             << "  /  Stock: " << product.stock << '\n';
+        if (choice == 1) {
+            next.setQuantity(id, number("New total quantity > "));
+        } else {
+            int units = number(choice == 4 ? "Units to add > " : "Units to remove > ");
+            if (units <= 0) {
+                throw runtime_error("Enter a positive number of units.");
+            }
+            if (choice == 4 && units > product.stock - current) {
+                throw runtime_error("Not enough stock for that addition.");
+            }
+            if (choice == 5 && units > current) {
+                throw runtime_error("Cannot remove more units than the cart contains.");
+            }
+            next.setQuantity(id, choice == 4 ? current + units : current - units);
+        }
     } else if (choice == 2) {
         next.undo();
     } else if (choice == 3) {
@@ -183,7 +200,7 @@ void Console::cart() {
         }
         next.checkout();
     } else {
-        throw runtime_error("Choose 0 to 3.");
+        throw runtime_error("Choose 0 to 5.");
     }
     commit(next);
     if (choice == 3) {
@@ -191,7 +208,8 @@ void Console::cart() {
              << store.receipts().back().total() << reset
              << "\n  Stock and sales updated. View receipt with 4.\n";
     } else {
-        cout << "  Cart updated. Total PKR " << store.cartTotal() << '\n';
+        cout << "  Cart updated. Total PKR " << store.cartTotal()
+             << "  |  Units: " << store.unitCount() << '\n';
     }
 }
 

@@ -29,3 +29,8 @@ grep -q '^damaged$' data/store.txt
 if flock data/store.lock "$root/paperlane" </dev/null 2> locked; then exit 1; fi
 grep -q 'Cannot lock' locked
 echo "Demo isolation, kit menu and concurrent writer checks passed."
+printf '3\n4\n112\n8\n\n3\n5\n112\n3\n\n3\n4\n112\n7\n\n3\n4\n112\n2147483647\n\n3\n5\n112\n13\n\n3\n2\n\n3\n5\n112\n5\n\n0\n' | "$root/paperlane" --demo > quantities
+grep -q 'Not enough stock' quantities
+grep -q 'Cannot remove more' quantities
+test "$(sed -n 's/.*Cart updated.*Units: //p' quantities | paste -sd, -)" = "8,5,12,5,0"
+echo "Cart addition, subtraction, bounds, undo and removal passed."

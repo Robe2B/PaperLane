@@ -54,6 +54,8 @@ class Store {
     void update(int id, std::string name, std::string category, int price, int stock);
     void remove(int id);
 
+    int quantityOf(int id) const;
+    long long unitCount() const;
     void setQuantity(int id, int quantity);
     void undo();
     long long cartTotal() const;

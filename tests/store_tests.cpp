@@ -58,6 +58,18 @@ static void checkKits() {
 
 int main() {
     checkKits();
+    Store mixed = Store::load("data/catalog.txt");
+    for (int id = 101; id <= 108; ++id) {
+        mixed.setQuantity(id, 1);
+    }
+    for (int id = 101; id <= 103; ++id) {
+        mixed.setQuantity(id, 0);
+    }
+    for (int id = 109; id <= 115; ++id) {
+        mixed.setQuantity(id, 1);
+    }
+    assert(mixed.items().size() == 12 && mixed.unitCount() == 12);
+    assert(mixed.quantityOf(101) == 0 && mixed.quantityOf(115) == 1);
     Store store = Store::load("data/catalog.txt");
     assert(store.size() == 100 && store.search("").size() == 100);
     assert(store.search("NOTEBOOKS").size() == 10);
