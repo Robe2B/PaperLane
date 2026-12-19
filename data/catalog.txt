@@ -1,0 +1,167 @@
+PAPERLANE1 201
+PRODUCTS 100
+101 "Dot Grid Journal" "Notebooks" 450 4
+102 "Pocket Notebook" "Notebooks" 250 11
+103 "A4 Lab Register" "Notebooks" 600 18
+104 "Weekly Planner" "Notebooks" 875 25
+105 "Graph Notebook" "Notebooks" 200 32
+106 "Sketch Journal" "Notebooks" 475 7
+107 "Class Notes Pad" "Notebooks" 750 14
+108 "Spiral Notebook" "Notebooks" 75 21
+109 "Recipe Journal" "Notebooks" 350 28
+110 "Study Planner" "Notebooks" 625 35
+111 "Black Gel Pen" "Pens" 90 10
+112 "Blue Gel Pen" "Pens" 90 17
+113 "Red Gel Pen" "Pens" 500 24
+114 "Fineliner Set" "Pens" 775 31
+115 "Fountain Pen" "Pens" 100 6
+116 "Ballpoint Pack" "Pens" 375 13
+117 "Brush Pen Set" "Pens" 650 20
+118 "Ink Cartridge" "Pens" 925 27
+119 "White Gel Pen" "Pens" 250 34
+120 "Calligraphy Pen" "Pens" 525 9
+121 "Graphite Pencil Set" "Drawing" 800 16
+122 "Charcoal Sticks" "Drawing" 125 23
+123 "Kneaded Eraser" "Drawing" 400 30
+124 "Drawing Board" "Drawing" 675 5
+125 "A3 Sketch Pad" "Drawing" 950 12
+126 "Blending Stumps" "Drawing" 275 19
+127 "Mechanical Pencil" "Drawing" 550 26
+128 "Lead Refills" "Drawing" 825 33
+129 "Pencil Sharpener" "Drawing" 150 8
+130 "Pastel Pencils" "Drawing" 425 15
+131 "Watercolor Set" "Painting" 700 22
+132 "Round Brush Set" "Painting" 975 29
+133 "Mixing Palette" "Painting" 300 4
+134 "Gouache Set" "Painting" 575 11
+135 "Canvas Panel" "Painting" 850 18
+136 "Acrylic Paint Set" "Painting" 175 25
+137 "Watercolor Pad" "Painting" 450 32
+138 "Flat Brush Set" "Painting" 725 7
+139 "Masking Fluid" "Painting" 50 14
+140 "Palette Knife" "Painting" 325 21
+141 "Pen Stand" "Desk" 600 28
+142 "Desk Mat" "Desk" 875 35
+143 "Bookends" "Desk" 200 10
+144 "Paper Tray" "Desk" 475 17
+145 "Binder Clips" "Desk" 750 24
+146 "Stapler" "Desk" 75 31
+147 "Staple Pins" "Desk" 350 6
+148 "Tape Dispenser" "Desk" 625 13
+149 "Paper Clips" "Desk" 900 20
+150 "Desk Calendar" "Desk" 225 27
+151 "A4 Copy Paper" "Paper" 500 34
+152 "Kraft Paper" "Paper" 775 9
+153 "Card Stock" "Paper" 100 16
+154 "Tracing Paper" "Paper" 375 23
+155 "Index Cards" "Paper" 650 30
+156 "Graph Sheets" "Paper" 925 5
+157 "Sticky Notes" "Paper" 250 12
+158 "Memo Cube" "Paper" 525 19
+159 "Origami Pack" "Paper" 800 26
+160 "Pastel Sheets" "Paper" 125 33
+161 "Ring Binder" "Filing" 400 8
+162 "File Dividers" "Filing" 675 15
+163 "Clear Sleeves" "Filing" 950 22
+164 "Document Wallet" "Filing" 275 29
+165 "Archive Box" "Filing" 550 4
+166 "A4 Folder" "Filing" 825 11
+167 "Clipboard" "Filing" 150 18
+168 "Zip Folder" "Filing" 425 25
+169 "Label Stickers" "Filing" 700 32
+170 "Report Cover" "Filing" 975 7
+171 "Steel Ruler" "Tools" 300 14
+172 "Compass Set" "Tools" 575 21
+173 "Protractor" "Tools" 850 28
+174 "Scissors" "Tools" 175 35
+175 "Glue Stick" "Tools" 450 10
+176 "Double Sided Tape" "Tools" 725 17
+177 "Craft Punch" "Tools" 50 24
+178 "Pencil Case" "Tools" 325 31
+179 "Correction Tape" "Tools" 600 6
+180 "Geometry Box" "Tools" 875 13
+181 "Yellow Highlighter" "Study" 120 20
+182 "Pastel Markers" "Study" 475 27
+183 "Page Flags" "Study" 750 34
+184 "Flash Cards" "Study" 75 9
+185 "Revision Cards" "Study" 350 16
+186 "Reading Stand" "Study" 625 23
+187 "Exam Board" "Study" 900 30
+188 "Math Stencils" "Study" 225 5
+189 "Bookmark Set" "Study" 500 12
+190 "Study Timer" "Study" 775 19
+191 "Gift Wrap" "Gifts" 100 26
+192 "Greeting Card" "Gifts" 375 33
+193 "Gift Tags" "Gifts" 650 8
+194 "Ribbon Roll" "Gifts" 925 15
+195 "Gift Box" "Gifts" 250 22
+196 "Washi Tape" "Gifts" 525 29
+197 "Postcard Set" "Gifts" 800 4
+198 "Letter Set" "Gifts" 125 11
+199 "Wax Seal Kit" "Gifts" 400 18
+200 "Sticker Sheet" "Gifts" 675 25
+LINKS 60
+101 102
+101 111
+101 181
+102 183
+103 104
+105 106
+107 108
+109 110
+111 112
+111 178
+113 114
+115 116
+117 118
+119 120
+121 122
+121 125
+123 124
+125 126
+127 128
+129 130
+131 132
+131 137
+133 134
+135 136
+137 138
+139 140
+141 142
+143 144
+145 146
+146 147
+147 148
+149 150
+151 152
+153 154
+155 156
+157 158
+159 160
+161 162
+161 163
+163 164
+165 166
+167 168
+169 170
+171 172
+171 180
+173 174
+175 176
+177 178
+179 180
+181 182
+183 184
+185 186
+187 188
+189 190
+191 192
+191 194
+193 194
+195 196
+197 198
+199 200
+CART 0
+ORDERS 0
+ACTIVITY 0
+END

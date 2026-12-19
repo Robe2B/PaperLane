@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>Paperlane | CS216L final project</title>
+<style>
+@page {size:A4; margin:18mm 18mm 17mm;
+ @bottom-left {content:"Kashaf ul Eman    /    Zaina";font:9pt Lato;color:#396474}
+ @bottom-right {content:"CS216L      •      " counter(page) "   /   4";font:bold 9pt Lato;color:#396474}}
+body{margin:0;color:#162e43;font:11pt/1.4 Lato}
+section{break-before:page}
+header{font:bold 9pt Lato;letter-spacing:1.8pt;color:#087567;border-top:3pt solid #087567;padding-top:9pt;margin-bottom:13pt}
+h1,h2,h3,p{margin:0 0 9pt}
+h1{font:900 38pt Lato;letter-spacing:-1pt}
+h2{font:900 24pt Lato}
+h3{font:bold 13pt Lato;color:#087567;margin-top:13pt}
+img{width:100%;display:block;border-radius:5pt;margin:10pt 0 4pt}
+small{display:block;font:italic 9.5pt Lato;color:#486271;margin-bottom:10pt}
+table{border-collapse:collapse;width:100%;font-size:10.5pt;margin:9pt 0 12pt}
+th,td{text-align:left;padding:6pt;border-bottom:1pt solid #d2e1df;vertical-align:top}
+th{background:#dfefeb;color:#16574d}
+strong{color:#087567}
+aside{padding:10pt 13pt;background:#edf4f2;border-left:3pt solid #0b8274;margin:12pt 0}
+</style>
+<section>
+<header>01 &nbsp; / &nbsp; DATA STRUCTURES LAB &nbsp; · &nbsp; CS216L &nbsp; · &nbsp; CLO-2</header>
+<h1>Paperlane</h1>
+<h2>A console store for stationery</h2>
+<p><strong>Group members</strong> &nbsp; Kashaf ul Eman &nbsp; / &nbsp; Zaina<br>
+<strong>Course</strong> &nbsp; BSCGD-F-24-A&amp;B &nbsp; · &nbsp; Resource person &nbsp; Alia Naseem</p>
+<h3>What happens when a customer checks out?</h3>
+<p>A stationery shop needs to keep stock, receipts and sales rankings consistent. Paperlane handles these tasks in a single C++17 console program. The starting catalog contains 100 products in ten categories. Prices are whole Pakistani rupees.</p>
+<img src="screenshots/home.png">
+<small>Figure 1. The main menu on a fresh run. All figures are rendered captures of live terminal output.</small>
+<h3>How the classes work together</h3>
+<p>Console reads the menu choices. Store owns the catalog, cart, connections and transaction history. Order calculates the receipt total from a copy of each purchased item’s name, price and quantity. A price change tomorrow cannot change today’s receipt.</p>
+<aside><strong>Scope</strong> &nbsp; One local operator can try both shopper and inventory actions. Checkout simulates a sale. It does not collect payment details or process money.</aside>
+</section>
+<section>
+<header>02 &nbsp; / &nbsp; CATALOG AND DATA STRUCTURES</header>
+<h2>Finding an item and its connections</h2>
+<p>A known product ID goes directly to the hash table. For a text query, the store checks names and categories without regard to letter case, then orders matches by ID.</p>
+<img src="screenshots/catalog.png">
+<small>Figure 2. Searching for Notebooks returns ten products. Item 101 starts with four units.</small>
+<h3>Which structure handles each job?</h3>
+<table><tr><th>Structure</th><th>Use in Paperlane</th></tr>
+<tr><td>Hash table</td><td>Product IDs are unique keys. Add, edit, find and delete use the key. Catalog display visits all entries.</td></tr>
+<tr><td>Adjacency list</td><td>A set of neighbors for each product stores undirected pairs. The operator can add, remove, look up and traverse links.</td></tr>
+<tr><td>FIFO queue</td><td>Breadth-first search visits direct matches before products two links away. A visited set prevents repeats.</td></tr>
+<tr><td>Vectors and stack</td><td>Vectors hold cart lines and orders. A stack of previous carts reverses the latest edit first.</td></tr>
+<tr><td>Max heap</td><td>A priority queue returns the highest unit sales first. A smaller ID breaks a tie.</td></tr>
+<tr><td>Deque</td><td>New activity enters at the front. The oldest entry drops off after 30 events.</td></tr></table>
+<p><strong>Design choice</strong> &nbsp; The program uses standard C++ containers. Their value semantics make copies independent and release memory automatically.</p>
+</section>
+<section>
+<header>03 &nbsp; / &nbsp; SAMPLE TRANSACTION</header>
+<h2>From cart to receipt</h2>
+<p>Set product 101 to two journals and product 111 to three pens. A cart edit sets the total quantity for that item. Zero removes the line. Stock changes only after confirmation.</p>
+<img src="screenshots/checkout.png">
+<small>Figure 3. The buyer confirms the two lines. The application checks the available stock.</small>
+<img src="screenshots/receipt.png">
+<small>Figure 4. Order history keeps the original line prices and quantities.</small>
+<aside><strong>Sample calculation</strong> &nbsp; 2 × PKR 450 + 3 × PKR 90 = <b>PKR 1,170</b>.<br>Journal stock falls from 4 to 2. Pen stock falls from 10 to 7.</aside>
+<h3>Keeping a sale consistent</h3>
+<p>Each edit changes a working copy. The program writes a temporary snapshot and renames it after a successful write. It then replaces the live store. A restart reloads the cart, products, links, receipts and activity. Sales counts are rebuilt from receipts. Undo covers only cart edits in the current session and clears after checkout.</p>
+</section>
+<section>
+<header>04 &nbsp; / &nbsp; RESULTS AND EVALUATION</header>
+<h2>What the shop learns</h2>
+<img src="screenshots/rankings.png">
+<small>Figure 5. Only two products have sold. The pen leads by units despite earning less revenue.</small>
+<img src="screenshots/graph.png">
+<small>Figure 6. Item 101 links directly to a pen. The pencil case appears two steps away via that pen.</small>
+<h3>Performance and limits</h3>
+<p>For n products, hash lookup averages O(1) and can take O(n) with collisions. A full sorted catalog costs O(n log n). Repeated heap insertion and k removals cost O((n + k) log n). With ordered maps and sets, the two-level search costs at most O((V + E) log V) for V products and E links.</p>
+<p>Copying a cart of c lines for undo costs O(c). Each saved edit also copies store state and rewrites the snapshot, including sorted products. This is suitable for the lab’s 100 records. A growing multi-user store would need different storage.</p>
+<p><strong>Verification</strong> &nbsp; Automated tests checked all 100 IDs, graph cycles, cart undo, stock limits, receipt consistency, restart and damaged-file rejection.</p>
+</section>
+</html>

@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+root=$1
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+mkdir data
+cp "$root/data/catalog.txt" data/
+"$root/store_tests"
+printf 'x\n\n1\n2\n101\n\n3\n1\n101\n2\n\n3\n1\n111\n3\n\n3\n3\ny\n\n0\n' | "$root/paperlane" > first
+grep -q 'Enter a whole number' first
+grep -q 'Order #1 confirmed  /  PKR 1170' first
+printf '4\n1\n\n5\n1\n101\n\n6\n1\n3\n\n7\n\n0\n' | "$root/paperlane" > second
+for expected in 'RECEIPT #1' 'Two steps' 'Revenue  PKR 1170' 'Checkout #1'; do
+    grep -Fq "$expected" second
+done
+printf '2\n1\nTrial\nDesk\n20\n3\n\n2\n2\n201\nTrial Pad\nDesk\n50\n4\n\n2\n3\n201\ny\n\n0\n' | "$root/paperlane" > third
+grep -q 'Product deleted' third
+printf 'damaged' > data/store.txt
+if "$root/paperlane" </dev/null 2> error; then exit 1; fi
+grep -q 'Invalid store data' error
+grep -q '^damaged$' data/store.txt
+echo "Menu, restart, validation and damaged file checks passed."
