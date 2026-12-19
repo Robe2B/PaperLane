@@ -88,7 +88,9 @@ bool confirmed(const string& prompt) {
 
 // Each command edits a working copy. Failed validation or saving leaves the live store unchanged.
 void Console::commit(Store& changed) {
-    changed.save(path);
+    if (!path.empty()) {
+        changed.save(path);
+    }
     store = std::move(changed);
 }
 
@@ -189,8 +191,40 @@ void Console::cart() {
              << store.receipts().back().total() << reset
              << "\n  Stock and sales updated. View receipt with 4.\n";
     } else {
-        cout << "  Cart saved. Total PKR " << store.cartTotal() << '\n';
+        cout << "  Cart updated. Total PKR " << store.cartTotal() << '\n';
     }
+}
+
+void Console::kitBuilder() {
+    heading("Budget kit  /  one item per category");
+    cout << "  Pick one must-have item. Try 101 with PKR 700, then PKR 1000.\n"
+         << "  Goal: cover the most categories within two links at the lowest price.\n";
+    int starter = number("Starter ID > ");
+    int budget = number("Budget in PKR > ");
+    auto kit = store.buildKit(starter, budget);
+    cout << teal << "\n  " << std::left << setw(7) << "ID" << setw(29) << "Item" << setw(17)
+         << "Category" << setw(12) << "Link" << "PKR" << reset << '\n';
+    for (auto item : kit.items) {
+        const auto& p = store.find(item.id);
+        string reason = item.distance == 0   ? "Starter"
+                        : item.distance == 1 ? "Direct"
+                                             : "Two steps";
+        cout << "  " << setw(7) << p.id << setw(29) << p.name << setw(17) << p.category << setw(12)
+             << reason << p.price << '\n';
+    }
+    cout << std::right << teal << "\n  Categories: " << kit.items.size() << "    Total: PKR "
+         << kit.total << "    Left: PKR " << budget - kit.total << reset << '\n'
+         << "  Cheapest available choice per category. Ties favor closer links.\n";
+    if (kit.items.size() == 1) {
+        cout << "  No other eligible category fits.\n";
+    }
+    if (!confirmed("Replace the cart with this kit? One undo restores it.")) {
+        return;
+    }
+    Store next = store;
+    next.useKit(starter, budget);
+    commit(next);
+    cout << "  Kit added. Open 3 to check out or undo.\n";
 }
 
 void Console::orders() {
@@ -225,6 +259,9 @@ void Console::recommendations() {
     heading("Product connections");
     cout << "  1  Show related products     2  Link pair     3  Unlink pair\n";
     int choice = number("Choice > ");
+    if (choice < 1 || choice > 3) {
+        throw runtime_error("Choose 1, 2 or 3.");
+    }
     int id = number("Product ID > ");
     const auto& product = store.find(id);
     if (choice == 1) {
@@ -310,8 +347,10 @@ void Console::run() {
                  << reset << "  1  Browse and search               2  Edit inventory\n"
                  << "  3  Cart and checkout               4  Order history\n"
                  << "  5  Related products                6  Sales and stock reports\n"
-                 << "  7  Recent activity                 0  Exit\n\n"
-                 << "  Data saves after every change. Cart undo lasts this session.\n";
+                 << "  8  Budget kit                      7  Recent activity\n  0  Exit\n\n"
+                 << (path.empty()
+                         ? "  DEMO    Practice freely. All changes disappear on exit.\n"
+                         : "  Data saves after every change. Cart undo lasts this session.\n");
             try {
                 switch (number("Choose an option > ")) {
                 case 0:
@@ -337,8 +376,11 @@ void Console::run() {
                 case 7:
                     activity();
                     break;
+                case 8:
+                    kitBuilder();
+                    break;
                 default:
-                    throw runtime_error("Choose a menu option from 0 to 7.");
+                    throw runtime_error("Choose a menu option from 0 to 8.");
                 }
             } catch (const std::runtime_error& error) {
                 cout << "\n  " << error.what() << '\n';

@@ -36,6 +36,16 @@ struct Order {
     long long total() const;
 };
 
+struct KitItem {
+    int id;
+    int distance;
+};
+
+struct Kit {
+    std::vector<KitItem> items;
+    int total;
+};
+
 class Store {
   public:
     const Product& find(int id) const;
@@ -48,6 +58,8 @@ class Store {
     void undo();
     long long cartTotal() const;
     void checkout();
+    Kit buildKit(int starter, int budget) const;
+    void useKit(int starter, int budget);
 
     void connect(int first, int second);
     void disconnect(int first, int second);

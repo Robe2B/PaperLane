@@ -13,7 +13,51 @@ template <class Action> void rejects(Action action) {
     throw std::logic_error("Expected a validation error.");
 }
 
+static void checkKits() {
+    Store store = Store::load("data/catalog.txt");
+    rejects([&] { store.buildKit(101, 449); });
+    rejects([&] { store.buildKit(9999, 700); });
+    const auto neighbors = store.related(101);
+    assert(neighbors.size() == 7);
+    // Verify the greedy choice against all 128 subsets at each budget.
+    for (int budget = 450; budget <= 1100; ++budget) {
+        int bestCost = 450;
+        size_t bestCount = 1;
+        for (unsigned mask = 0; mask < (1u << neighbors.size()); ++mask) {
+            std::set<std::string> categories{"Notebooks"};
+            int cost = 450;
+            for (size_t i = 0; i < neighbors.size(); ++i) {
+                if (!(mask & (1u << i))) {
+                    continue;
+                }
+                const auto& p = store.find(neighbors[i].first);
+                categories.insert(p.category);
+                cost += p.price;
+            }
+            if (cost <= budget && (categories.size() > bestCount ||
+                                   (categories.size() == bestCount && cost < bestCost))) {
+                bestCost = cost;
+                bestCount = categories.size();
+            }
+        }
+        auto kit = store.buildKit(101, budget);
+        assert(kit.total == bestCost && kit.items.size() == bestCount);
+    }
+    store.setQuantity(102, 2);
+    store.useKit(101, 700);
+    assert(store.cartTotal() == 660 && store.items().size() == 3 && store.items()[1].id == 111);
+    store.undo();
+    assert(store.cartTotal() == 500 && store.items().size() == 1);
+    store.update(111, "Black Gel Pen", "Pens", 90, 0);
+    assert(store.buildKit(101, 700).items[1].id == 112);
+    store.update(101, "Journal", "Notebooks", 450, 0);
+    rejects([&] { store.buildKit(101, 1000); });
+    std::cout
+        << "Kit choices matched exhaustive search at 651 budgets. Undo and stock checks passed.\n";
+}
+
 int main() {
+    checkKits();
     Store store = Store::load("data/catalog.txt");
     assert(store.size() == 100 && store.search("").size() == 100);
     assert(store.search("NOTEBOOKS").size() == 10);

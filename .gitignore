@@ -1,3 +1,4 @@
 /paperlane
 /store_tests
 /data/store.txt*
+/data/store.lock

@@ -5,19 +5,50 @@
       "label": "Paperlane Run",
       "type": "process",
       "command": "make",
-      "args": ["run"],
-      "options": { "cwd": "${workspaceFolder}" },
-      "group": { "kind": "build", "isDefault": true },
-      "presentation": { "reveal": "always", "focus": true },
+      "args": [
+        "run"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "focus": true
+      },
       "problemMatcher": "$gcc"
     },
     {
       "label": "Paperlane Tests",
       "type": "process",
       "command": "make",
-      "args": ["test"],
-      "options": { "cwd": "${workspaceFolder}" },
+      "args": [
+        "test"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
       "group": "test",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Paperlane Demo",
+      "type": "process",
+      "command": "make",
+      "args": [
+        "demo"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "focus": true
+      },
       "problemMatcher": "$gcc"
     }
   ]

@@ -21,3 +21,11 @@ if "$root/paperlane" </dev/null 2> error; then exit 1; fi
 grep -q 'Invalid store data' error
 grep -q '^damaged$' data/store.txt
 echo "Menu, restart, validation and damaged file checks passed."
+printf '8\n101\n700\nn\n\n8\n101\n1000\ny\n\n3\n2\n\n0\n' | "$root/paperlane" --demo > demo
+grep -q 'Categories: 3    Total: PKR 660    Left: PKR 40' demo
+grep -q 'Categories: 4    Total: PKR 985    Left: PKR 15' demo
+grep -q 'Cart updated. Total PKR 0' demo
+grep -q '^damaged$' data/store.txt
+if flock data/store.lock "$root/paperlane" </dev/null 2> locked; then exit 1; fi
+grep -q 'Cannot lock' locked
+echo "Demo isolation, kit menu and concurrent writer checks passed."

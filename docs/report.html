@@ -4,7 +4,7 @@
 <style>
 @page {size:A4; margin:18mm 18mm 17mm;
  @bottom-left {content:"Kashaf ul Eman    /    Zaina";font:9pt Lato;color:#396474}
- @bottom-right {content:"CS216L      •      " counter(page) "   /   4";font:bold 9pt Lato;color:#396474}}
+ @bottom-right {content:"CS216L      •      " counter(page) "   /   " counter(pages);font:bold 9pt Lato;color:#396474}}
 body{margin:0;color:#162e43;font:11pt/1.4 Lato}
 section{break-before:page}
 header{font:bold 9pt Lato;letter-spacing:1.8pt;color:#087567;border-top:3pt solid #087567;padding-top:9pt;margin-bottom:13pt}
@@ -73,5 +73,19 @@ aside{padding:10pt 13pt;background:#edf4f2;border-left:3pt solid #0b8274;margin:
 <p>For n products, hash lookup averages O(1) and can take O(n) with collisions. A full sorted catalog costs O(n log n). Repeated heap insertion and k removals cost O((n + k) log n). With ordered maps and sets, the two-level search costs at most O((V + E) log V) for V products and E links.</p>
 <p>Copying a cart of c lines for undo costs O(c). Each saved edit also copies store state and rewrites the snapshot, including sorted products. This is suitable for the lab’s 100 records. A growing multi-user store would need different storage.</p>
 <p><strong>Verification</strong> &nbsp; Automated tests checked all 100 IDs, graph cycles, cart undo, stock limits, receipt consistency, restart and damaged-file rejection.</p>
+</section>
+<section>
+<header>05 &nbsp; / &nbsp; BUDGET KIT &nbsp; · &nbsp; LIVE DEMONSTRATION</header>
+<h2>How far will PKR 1,000 go?</h2>
+<p>A student needs a journal and wants as many different types of stationery as possible. Choose option 8, enter product 101 and try two budgets. Each kit includes the journal and up to one item per other category.</p>
+<img src="screenshots/kit.png">
+<small>Figure 7. Previewing a kit leaves stock unchanged. Accepting it replaces the cart in one undoable edit.</small>
+<table><tr><th>Budget</th><th>Kit contents</th><th>Spent</th><th>Left</th></tr>
+<tr><td>PKR 700</td><td>Journal, pen and highlighter</td><td>660</td><td>40</td></tr>
+<tr><td>PKR 1,000</td><td>The same three items plus a pencil case</td><td>985</td><td>15</td></tr></table>
+<h3>Why this selection works</h3>
+<p>Breadth-first search finds candidates within two links. The pencil case is reachable through the black pen. The program excludes unavailable products and keeps the cheapest item per category. A nearer link wins a price tie, followed by a smaller ID.</p>
+<p>Every new category contributes exactly one point. For any number of extra categories, the cheapest possible set is the prefix of the sorted category prices. When the next item exceeds the budget, no other selection can fit more categories. This guarantee applies only to the eligible neighborhood.</p>
+<aside><strong>Check</strong> &nbsp; For journal 101, the test program compared the result with all 128 subsets of its seven neighbors at every whole-rupee budget from 450 through 1,100. All 651 checks matched for category count and total cost.</aside>
 </section>
 </html>

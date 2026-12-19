@@ -12,6 +12,7 @@ class Console {
     void catalog();
     void editProduct();
     void cart();
+    void kitBuilder();
     void orders();
     void recommendations();
     void reports();

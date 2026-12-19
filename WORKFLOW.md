@@ -1,12 +1,13 @@
 # Follow a sale through the code
 
-Start with [main.cpp](main.cpp). It loads the saved shop if present. Otherwise it reads the starter catalog. It passes this Store object by reference to Console. The two classes keep the same data in view.
+Start with [main.cpp](main.cpp). Normal mode locks the data folder against another writer and loads the saved shop if present. Demo mode always uses the original catalog in memory. Otherwise it reads the starter catalog. It passes this Store object by reference to Console. The two classes keep the same data in view.
 
 | File | Read this first | Purpose |
 |---|---|---|
 | src/store.hpp | Product, CartItem, ReceiptLine and Order | Records, public operations and private containers |
 | src/console.hpp and src/console.cpp | Console::run | Numbered menu, input checks and display |
 | src/store.cpp | Store::find and Store::setQuantity | Inventory, cart, checkout, connected products and rankings |
+| src/kit.cpp | Store::buildKit and Store::useKit | Budget selection and one-step replacement |
 | src/storage.cpp | Store::load and Store::save | Read and write the store snapshot |
 | data/catalog.txt | PRODUCTS 100 | Starting products and direct connections |
 | tests/store_tests.cpp | main | Automated checks for individual operations |
@@ -48,3 +49,14 @@ For simplicity the console copies the state before an edit and saves a complete 
 ## Read the save file
 
 PAPERLANE1 records the next unused ID. PRODUCTS lists each product, LINKS stores each pair once, CART stores the current quantities, ORDERS records receipts and ACTIVITY stores recent changes. END marks a complete file. The loader reconstructs sales counts from receipts. An unsuccessful save leaves the previous snapshot in place.
+
+
+## Budget kit walkthrough
+
+Pick journal 101. Store::related returns direct neighbors such as pen 111 and two-step neighbors such as pencil case 178. The graph limits eligibility. An intermediate link is a recommendation path, so buying the intermediate item is optional.
+
+Store::buildKit removes out-of-stock candidates and the starter category. A map groups the others by lowercase category. It keeps one product with the smallest (price, distance, ID) tuple in each group. Sorting the winners by this same rule makes both price and tie-breaking predictable.
+
+For any k additional categories, taking the k lowest category prices is the cheapest possible way to cover k categories. If the next category cannot fit, swapping items cannot improve the count. Traversal is followed by O(r log r) work for r results, assuming average constant-time product lookup. Extra storage is O(r) plus BFS state.
+
+Store::useKit saves the old cart on the undo stack once. Checkout uses the usual validation and receipt code. The test suite independently enumerates all subsets of journal 101’s seven neighbors for 651 budgets, then checks undo and sold-out choices.

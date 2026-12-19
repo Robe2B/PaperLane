@@ -1,5 +1,15 @@
 # Demonstration and viva practice
 
+## Opening question
+
+“A customer needs a journal and has PKR 700. How many different types of supplies can we offer? What changes if we add PKR 300?”
+
+Run `make demo`. Use option 8 with ID 101 at both budgets. The first result is three categories for PKR 660. The second is four for PKR 985. Use option 5 to show that the pencil case is two links away.
+
+**What makes this different from an ordinary cart?** The graph decides which items are related, the budget algorithm selects a kit, and one stack operation can undo the whole choice.
+
+**When would the greedy rule fail?** If some categories were worth more points than others, buying the cheapest item first might miss a higher-value combination. Here each new category is worth exactly one point.
+
 ## Suggested split
 
 Both members should be ready to explain the whole program. This is a suggested speaking order.

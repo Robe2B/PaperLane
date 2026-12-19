@@ -14,6 +14,17 @@ On another computer, extract the ZIP first and open a terminal inside the folder
 
 Use a terminal at least 80 columns wide. Enter a number and press Enter for each prompt. After each action, press Enter at the return prompt. If you make an input mistake, the menu appears again. Type 0 at the main menu to quit.
 
+## Start with this 60-second challenge
+
+1. Run `make demo` in the project folder. It works even when someone else is running the saved shop. Changes disappear on exit.
+2. Choose **8** and enter **101** as the starter ID. Give the shopper a budget of **700**. Three products cost PKR 660. Enter **n** and press Enter again to return.
+3. Choose **8**, **101**, **1000**. The pencil case now fits. Four categories cost PKR 985. Enter **y** and press Enter again.
+4. Choose **3**, then **2** to undo the whole kit, or **3**, then **3**, then **y** to check out instead.
+5. After checkout choose **4**, then **1** to see the receipt. Use **0** at the main menu to leave.
+6. Run `make run` for the normal shop. This mode saves your changes. Only one normal session per folder can edit the store at a time.
+
+The budget is for the whole replacement kit. The preview never changes the cart or stock. Stock changes when you confirm checkout.
+
 ## Try one sale
 
 The example assumes a fresh starter catalog. Each comma separates two inputs. Press Enter after every input and once again when the screen says “Enter to return”.
@@ -38,4 +49,4 @@ The example assumes a fresh starter catalog. Each comma separates two inputs. Pr
 - Main menu 3 sets the total quantity for a product. Enter 0 as the quantity to remove it. Checkout, stock reductions and product deletion clear the undo stack. Undo is available only in the running session.
 - Main menu 5 manages connections. Choose 2 to link two IDs or 3 to unlink them. Try 101 and 131. Check option 1 to see the effect.
 - Exit with 0. Run `make run` again to check that the last saved cart, inventory, receipts, connections and activity return automatically. No separate load command is required.
-- To try a clean demonstration without losing existing orders, extract the supplied ZIP into a different folder.
+- Use make demo to practise without touching saved orders.
