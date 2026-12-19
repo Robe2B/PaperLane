@@ -1,8 +1,8 @@
-# Paperlane · Stationery store
+# PaperLane · Stationery store
 
 **Kashaf ul Eman and Zaina** · CS216L Data Structures Lab · BSCGD-F-24-A&B
 
-A C++17 console application for a fictional shop with 100 products. The assignment requires an interactive console, object-oriented design, multiple data structures and file storage. This single-operator classroom simulation uses standard C++ containers and whole Pakistani rupees. No online payment or web server is involved.
+A C++17 e-commerce console application for a fictional stationery shop with 100 products. The assignment requires an interactive console, object-oriented design, multiple data structures and file storage. This single-operator classroom simulation uses standard C++ containers and whole Pakistani rupees. No online payment or web server is involved.
 
 - [Start here](START_HERE.md) for launch instructions and a working example.
 - [Workflow and algorithms](WORKFLOW.md) for the source map and data structures.
