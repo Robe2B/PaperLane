@@ -72,7 +72,7 @@ aside{padding:10pt 13pt;background:#edf4f2;border-left:3pt solid #0b8274;margin:
 <h3>Performance and limits</h3>
 <p>For n products, hash lookup averages O(1) and can take O(n) with collisions. A full sorted catalog costs O(n log n). Repeated heap insertion and k removals cost O((n + k) log n). With ordered maps and sets, the two-level search costs at most O((V + E) log V) for V products and E links.</p>
 <p>Copying a cart of c lines for undo costs O(c). Each saved edit also copies store state and rewrites the snapshot, including sorted products. This is suitable for the lab’s 100 records. A growing multi-user store would need different storage.</p>
-<p><strong>Verification</strong> &nbsp; Automated tests checked all 100 IDs, graph cycles, cart undo, stock limits, receipt consistency, restart and damaged-file rejection.</p>
+<p><strong>Verification</strong> &nbsp; Tests checked all 100 IDs, 1,000 mixed cart actions, 10 reloads, graph cycles, price changes, failed checkout recovery and damaged files.</p>
 </section>
 <section>
 <header>05 &nbsp; / &nbsp; BUDGET KIT &nbsp; · &nbsp; LIVE DEMONSTRATION</header>

@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cctype>
 #include <ctime>
+#include <limits>
 #include <stdexcept>
 
 using std::runtime_error;
@@ -10,7 +11,10 @@ using std::string;
 static string timestamp() {
     auto now = std::time(nullptr);
     char buffer[32];
-    std::strftime(buffer, sizeof buffer, "%Y-%m-%d %H:%M", std::localtime(&now));
+    const auto* local = std::localtime(&now);
+    if (!local || !std::strftime(buffer, sizeof buffer, "%Y-%m-%d %H:%M", local)) {
+        throw runtime_error("Cannot read local time.");
+    }
     return buffer;
 }
 
@@ -104,6 +108,7 @@ void Store::remove(int id) {
     for (int neighbor : links[id]) {
         links[neighbor].erase(id);
     }
+    linkCount -= links[id].size();
     links.erase(id);
     products.erase(id);
     if (!previousCarts.empty()) {
@@ -139,6 +144,20 @@ long long Store::unitCount() const {
         total += item.quantity;
     }
     return total;
+}
+
+void Store::changeQuantity(int id, int difference) {
+    int current = quantityOf(id);
+    int available = find(id).stock - current;
+    // Compare before adding so even a very large input cannot overflow.
+    if (difference > available) {
+        throw runtime_error("Not enough stock. Units you can add: " + std::to_string(available));
+    }
+    if (difference < -current) {
+        throw runtime_error("Cannot remove more than the current quantity: " +
+                            std::to_string(current));
+    }
+    setQuantity(id, current + difference);
 }
 
 void Store::setQuantity(int id, int quantity) {
@@ -191,7 +210,13 @@ void Store::checkout() {
     if (cart.empty()) {
         throw runtime_error("Cart is empty.");
     }
+    if (orders.size() >= maxOrders) {
+        throw runtime_error("Order limit reached.");
+    }
     validateCart(cart);
+    if (cartTotal() > std::numeric_limits<long long>::max() - totalRevenue) {
+        throw runtime_error("Revenue limit reached.");
+    }
     Order order{timestamp(), {}};
     for (auto item : cart) {
         const auto& product = find(item.id);
@@ -202,6 +227,7 @@ void Store::checkout() {
         order.lines.push_back({item.id, product.name, product.price, item.quantity});
     }
     orders.push_back(order);
+    totalRevenue += order.total();
     for (auto item : cart) {
         auto& product = products.at(item.id);
         product.stock -= item.quantity;
@@ -218,10 +244,14 @@ void Store::connect(int first, int second) {
     if (first == second) {
         throw runtime_error("Choose two different products.");
     }
+    if (linkCount >= maxLinks) {
+        throw runtime_error("Link limit reached.");
+    }
     if (!links[first].insert(second).second) {
         throw runtime_error("Products already linked.");
     }
     links[second].insert(first);
+    ++linkCount;
     log("Linked " + find(first).name + " and " + find(second).name);
 }
 
@@ -232,6 +262,7 @@ void Store::disconnect(int first, int second) {
         throw runtime_error("No direct link exists.");
     }
     links.at(second).erase(first);
+    --linkCount;
     log("Unlinked " + find(first).name + " and " + find(second).name);
 }
 

@@ -1,7 +1,11 @@
 #include "store.hpp"
+#include <algorithm>
 #include <cstdio>
+#include <ctime>
 #include <fstream>
 #include <iomanip>
+#include <limits>
+#include <sstream>
 #include <stdexcept>
 
 using std::quoted;
@@ -12,6 +16,26 @@ static void require(bool valid) {
     if (!valid) {
         throw runtime_error("Invalid store data. Check the file before restarting.");
     }
+}
+
+// Reject damaged dates, including invalid month lengths such as 31 April.
+static bool validTime(const string& text) {
+    if (text.size() != 16) {
+        return false;
+    }
+    std::tm date{};
+    std::istringstream input(text);
+    input >> std::get_time(&date, "%Y-%m-%d %H:%M");
+    if (input.fail()) {
+        return false;
+    }
+    const auto seconds = timegm(&date);
+    if (seconds == -1) {
+        return false;
+    }
+    char normalized[32];
+    return std::strftime(normalized, sizeof normalized, "%Y-%m-%d %H:%M", &date) &&
+           text == normalized;
 }
 
 static int section(std::istream& input, const string& expected, int maxCount = 1000000) {
@@ -36,7 +60,8 @@ Store Store::load(const string& path) {
         validate(p);
         require(p.id >= 101 && p.id < store.nextId && store.products.emplace(p.id, p).second);
     }
-    int edges = section(input, "LINKS", 10000000);
+    int edges = section(input, "LINKS", maxLinks);
+    store.linkCount = edges;
     for (int i = 0; i < edges; ++i) {
         int a, b;
         require(bool(input >> a >> b) && a < b && store.products.count(a) &&
@@ -53,11 +78,12 @@ Store Store::load(const string& path) {
     store.validateCart(store.cart);
 
     // Receipts are the single source of truth for sales rankings.
-    int orders = section(input, "ORDERS");
+    int orders = section(input, "ORDERS", maxOrders);
     for (int i = 0; i < orders; ++i) {
         Order order;
         int lines;
         require(bool(input >> quoted(order.time) >> lines) && lines > 0 && lines <= store.nextId);
+        require(validTime(order.time));
         std::set<int> ids;
         for (int j = 0; j < lines; ++j) {
             ReceiptLine line{};
@@ -72,12 +98,19 @@ Store Store::load(const string& path) {
             }
             order.lines.push_back(line);
         }
-        store.orders.push_back(order);
+        const auto amount = order.total();
+        require(amount <= std::numeric_limits<long long>::max() - store.totalRevenue);
+        store.totalRevenue += amount;
+        store.orders.push_back(std::move(order));
     }
     int logs = section(input, "ACTIVITY", 30);
     for (int i = 0; i < logs; ++i) {
         string text;
         require(bool(input >> quoted(text)));
+        require(text.size() > 18 && text.size() <= 160 && text.substr(16, 2) == "  " &&
+                validTime(text.substr(0, 16)) &&
+                std::all_of(text.begin(), text.end(),
+                            [](unsigned char ch) { return ch >= 32 && ch <= 126; }));
         store.recent.push_back(text);
     }
     string end;
@@ -99,11 +132,7 @@ void Store::save(const string& path) const {
         output << p.id << ' ' << quoted(p.name) << ' ' << quoted(p.category) << ' ' << p.price
                << ' ' << p.stock << '\n';
     }
-    size_t degrees = 0;
-    for (const auto& entry : links) {
-        degrees += entry.second.size();
-    }
-    output << "LINKS " << degrees / 2 << '\n';
+    output << "LINKS " << linkCount << '\n';
     for (const auto& [id, neighbors] : links) {
         for (int other : neighbors) {
             if (id < other) {

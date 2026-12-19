@@ -56,9 +56,11 @@ class Store {
 
     int quantityOf(int id) const;
     long long unitCount() const;
+    void changeQuantity(int id, int difference);
     void setQuantity(int id, int quantity);
     void undo();
     long long cartTotal() const;
+    long long revenue() const { return totalRevenue; }
     void checkout();
     Kit buildKit(int starter, int budget) const;
     void useKit(int starter, int budget);
@@ -77,6 +79,10 @@ class Store {
     void save(const std::string& path) const;
 
   private:
+    static constexpr int maxOrders = 1000000;
+    static constexpr int maxLinks = 10000000;
+    long long totalRevenue = 0;
+    size_t linkCount = 0;
     int nextId = 101;
     std::unordered_map<int, Product> products;
     std::map<int, std::set<int>> links;

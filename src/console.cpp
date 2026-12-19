@@ -144,6 +144,13 @@ void Console::editProduct() {
         id = next.add(name, category, price, stock);
     } else {
         next.update(id, name, category, price, stock);
+        if (store.quantityOf(id) && store.find(id).price != price) {
+            cout << "  Current cart total PKR " << store.cartTotal() << "   New total PKR "
+                 << next.cartTotal() << '\n';
+            if (!confirmed("Apply this price change to the cart too?")) {
+                return;
+            }
+        }
     }
     commit(next);
     cout << "  Saved product #" << id << ".\n";
@@ -152,7 +159,7 @@ void Console::editProduct() {
 void Console::cart() {
     heading("Shopping cart");
     if (store.items().empty()) {
-        cout << "  Your cart is empty. Try product 101 or 111.\n";
+        cout << "  Your cart is empty. Use option 1 on the main menu to find a product.\n";
     }
     for (auto item : store.items()) {
         const auto& p = store.find(item.id);
@@ -162,7 +169,7 @@ void Console::cart() {
     }
     cout << teal << "\n  Units: " << store.unitCount() << "    Total    PKR " << store.cartTotal()
          << reset << "\n\n  1  Set quantity (0 removes)    2  Undo edit    3  Checkout\n"
-         << "  4  Add units                   5  Remove units 0  Back\n";
+         << "  4  Add units                   5  Remove units    0  Back\n";
     int choice = number("Choice > ");
     if (choice == 0) {
         return;
@@ -181,13 +188,7 @@ void Console::cart() {
             if (units <= 0) {
                 throw runtime_error("Enter a positive number of units.");
             }
-            if (choice == 4 && units > product.stock - current) {
-                throw runtime_error("Not enough stock for that addition.");
-            }
-            if (choice == 5 && units > current) {
-                throw runtime_error("Cannot remove more units than the cart contains.");
-            }
-            next.setQuantity(id, choice == 4 ? current + units : current - units);
+            next.changeQuantity(id, choice == 4 ? units : -units);
         }
     } else if (choice == 2) {
         next.undo();
@@ -215,7 +216,7 @@ void Console::cart() {
 
 void Console::kitBuilder() {
     heading("Budget kit  /  one item per category");
-    cout << "  Pick one must-have item. Try 101 with PKR 700, then PKR 1000.\n"
+    cout << "  Pick a starter from the catalog. The budget covers the entire kit.\n"
          << "  Goal: cover the most categories within two links at the lowest price.\n";
     int starter = number("Starter ID > ");
     int budget = number("Budget in PKR > ");
@@ -253,6 +254,11 @@ void Console::orders() {
         return;
     }
     for (size_t i = orders.size(); i > 0; --i) {
+        size_t shown = orders.size() - i;
+        if (shown && shown % 10 == 0 &&
+            ask("Enter for older orders or 0 to pick a receipt > ") == "0") {
+            break;
+        }
         cout << "  #" << i << "   " << orders[i - 1].time << "   PKR " << orders[i - 1].total()
              << '\n';
     }
@@ -311,17 +317,13 @@ void Console::recommendations() {
 
 void Console::reports() {
     heading("Sales and inventory");
-    long long revenue = 0;
-    for (const auto& order : store.receipts()) {
-        revenue += order.total();
-    }
     std::vector<Product> low;
     for (const auto& p : store.search("")) {
         if (p.stock <= 5) {
             low.push_back(p);
         }
     }
-    cout << "  Orders  " << store.receipts().size() << "     Revenue  PKR " << revenue
+    cout << "  Orders  " << store.receipts().size() << "     Revenue  PKR " << store.revenue()
          << "     Low stock  " << low.size()
          << "\n\n  1  Bestsellers    2  Low stock (5 or fewer)\n";
     int choice = number("Choice > ");
@@ -349,7 +351,12 @@ void Console::activity() {
     if (store.activity().empty()) {
         cout << "  No activity yet.\n";
     }
+    size_t shown = 0;
     for (const auto& message : store.activity()) {
+        if (shown && shown % 10 == 0 && ask("Enter for more or 0 to stop > ") == "0") {
+            break;
+        }
+        ++shown;
         cout << "  " << message << '\n';
     }
 }
@@ -360,7 +367,8 @@ void Console::run() {
             heading("Stationery store    /    CS216L");
             cout << "  Kashaf ul Eman  +  Zaina\n\n"
                  << "  " << store.size() << " products     " << store.items().size()
-                 << " cart lines     " << store.receipts().size() << " orders\n\n"
+                 << " cart lines / " << store.unitCount() << " units     "
+                 << store.receipts().size() << " orders\n\n"
                  << teal << "  SHOP                               MANAGE\n"
                  << reset << "  1  Browse and search               2  Edit inventory\n"
                  << "  3  Cart and checkout               4  Order history\n"
@@ -368,7 +376,7 @@ void Console::run() {
                  << "  8  Budget kit                      7  Recent activity\n  0  Exit\n\n"
                  << (path.empty()
                          ? "  DEMO    Practice freely. All changes disappear on exit.\n"
-                         : "  Data saves after every change. Cart undo lasts this session.\n");
+                         : "  Changes save automatically. Cart undo lasts this session.\n");
             try {
                 switch (number("Choose an option > ")) {
                 case 0:

@@ -34,3 +34,21 @@ grep -q 'Not enough stock' quantities
 grep -q 'Cannot remove more' quantities
 test "$(sed -n 's/.*Cart updated.*Units: //p' quantities | paste -sd, -)" = "8,5,12,5,0"
 echo "Cart addition, subtraction, bounds, undo and removal passed."
+
+# Prove that cancellation and failed writes preserve both disk and live state.
+cp data/catalog.txt data/store.txt
+printf '3\n1\n101\n2\n\n0\n' | "$root/paperlane" > setup
+cp data/store.txt before
+printf '2\n2\n101\nJournal\nNotebooks\n500\n4\nn\n\n3\n3\nn\n\n0\n' | "$root/paperlane" > cancel
+grep -q 'Current cart total PKR 900   New total PKR 1000' cancel
+cmp before data/store.txt
+mkdir data/store.txt.tmp
+printf '3\n3\ny\n\n1\n2\n101\n\n3\n0\n\n0\n' | "$root/paperlane" > failed
+grep -q 'Cannot write' failed
+grep -Eq 'Dot Grid Journal +Notebooks +450 +4 +0' failed
+grep -q 'Units: 2    Total    PKR 900' failed
+cmp before data/store.txt
+rmdir data/store.txt.tmp
+printf '2\n2\n101\nJournal\nNotebooks\n500\n4\ny\n\n3\n3\ny\n\n0\n' | "$root/paperlane" > changed
+grep -q 'Order #1 confirmed  /  PKR 1000' changed
+echo "Cancelled edits, failed checkout rollback and confirmed price changes passed."

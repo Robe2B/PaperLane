@@ -66,6 +66,19 @@ void Store::useKit(int starter, int budget) {
     for (auto item : kit.items) {
         replacement.push_back({item.id, 1});
     }
+    // Reordering the same products is not a cart edit.
+    if (replacement.size() == cart.size()) {
+        std::set<int> selected;
+        for (auto item : replacement) {
+            selected.insert(item.id);
+        }
+        bool same = std::all_of(cart.begin(), cart.end(), [&](CartItem item) {
+            return item.quantity == 1 && selected.count(item.id);
+        });
+        if (same) {
+            throw std::runtime_error("This kit is already in your cart. No changes made.");
+        }
+    }
     previousCarts.push(cart);
     cart = std::move(replacement);
     log("Budget kit | " + std::to_string(cart.size()) + " categories | PKR " +

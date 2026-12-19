@@ -23,7 +23,7 @@ Use a terminal at least 80 columns wide. Enter a number and press Enter for each
 5. After checkout choose **4**, then **1** to see the receipt. Use **0** at the main menu to leave.
 6. Run `make run` for the normal shop. This mode saves your changes. Only one normal session per folder can edit the store at a time.
 
-The budget is for the whole replacement kit. The preview never changes the cart or stock. Stock changes when you confirm checkout.
+The budget is for the whole replacement kit. Repeating an identical kit leaves your undo history unchanged. The preview never changes the cart or stock. Stock changes when you confirm checkout.
 
 ## Try one sale
 
@@ -57,8 +57,16 @@ Option 1 inside the cart sets the exact quantity. Options 4 and 5 change it by t
 
 ## Other controls
 
-- Main menu 2 manages inventory. Choose 1 to add a product, 2 to replace its details, or 3 to delete after confirmation. The first new ID is 201. Use a name of up to 28 characters and a category of up to 16.
+- Main menu 2 manages inventory. Choose 1 to add a product, 2 to replace its details, or 3 to delete after confirmation. The first new ID is 201. If an edit changes the price of an item in the cart, compare the old and new totals. Press y to accept the entire edit. Any other response cancels it. Earlier receipts keep their original prices. Use a name of up to 28 characters and a category of up to 16.
 - Main menu 3 sets the total quantity for a product. Enter 0 as the quantity to remove it. Checkout, stock reductions and product deletion clear the undo stack. Undo is available only in the running session.
 - Main menu 5 manages connections. Choose 2 to link two IDs or 3 to unlink them. Try 101 and 131. Check option 1 to see the effect.
 - Exit with 0. Run `make run` again to check that the last saved cart, inventory, receipts, connections and activity return automatically. No separate load command is required.
 - Use make demo to practise without touching saved orders.
+
+
+## When something goes wrong
+
+- If you see “Cannot lock this store”, close the other saved session. A leftover lock file by itself does not prevent startup. Use `make demo` to practise separately.
+- If an edit cannot be saved, it is discarded. Check disk space and whether the data directory is writable before retrying. If a checkout failed, look in Order history before placing it again.
+- If Paperlane reports invalid data, keep the damaged file and make a copy before investigating. To start fresh, close the store and move data/store.txt to a separate backup folder. The next normal run starts from data/catalog.txt. You can use demo mode without moving anything.
+- Do not edit the store file while Paperlane is running. The stock and orders shown in the running program come from the last successful load or edit.

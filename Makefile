@@ -14,7 +14,7 @@ run: paperlane
 	./paperlane
 
 store_tests: tests/store_tests.cpp $(CORE) src/store.hpp
-	$(CXX) $(CXXFLAGS) -Isrc tests/store_tests.cpp $(CORE) -o $@
+	$(CXX) $(CXXFLAGS) -UNDEBUG -Isrc tests/store_tests.cpp $(CORE) -o $@
 
 test: paperlane store_tests
 	sh tests/run.sh "$(CURDIR)"

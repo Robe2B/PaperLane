@@ -18,7 +18,7 @@ Start with [main.cpp](main.cpp). Normal mode locks the data folder against anoth
 ## Why the data structures matter
 
 1. Search for ID 101. The hash table maps that key to a Dot Grid Journal. Searching by text scans product names and categories. Display sorts the results by ID.
-2. Set the journal quantity to two. A vector keeps the cart lines in order. Before an edit the program pushes the previous vector onto a stack. Undo restores the top entry first.
+2. Set the journal quantity to two. Store::changeQuantity checks an addition or removal against the current quantity and stock before calling setQuantity. A vector keeps the cart lines in order. Before an edit the program pushes the previous vector onto a stack. Undo restores the top entry first.
 3. Checkout validates all lines before deducting inventory. A receipt stores copies of names and prices. A later product edit cannot change what the customer paid.
 4. A max heap ranks current products by units sold. When sales tie, the smaller ID comes first. Deleted products stay on past receipts but drop off the active ranking.
 5. Related products form an undirected graph. Each edge appears in both adjacency sets. The queue visits every direct match before the second level. A visited set prevents duplicates, including in cycles.
@@ -60,3 +60,10 @@ Store::buildKit removes out-of-stock candidates and the starter category. A map 
 For any k additional categories, taking the k lowest category prices is the cheapest possible way to cover k categories. If the next category cannot fit, swapping items cannot improve the count. Traversal is followed by O(r log r) work for r results, assuming average constant-time product lookup. Extra storage is O(r) plus BFS state.
 
 Store::useKit saves the old cart on the undo stack once. Checkout uses the usual validation and receipt code. The test suite independently enumerates all subsets of journal 101’s seven neighbors for 651 budgets, then checks undo and sold-out choices.
+
+
+## Reliability checks
+
+Use `make test` to run the automated suite against temporary copies of the starter data. A fixed random seed makes the 1,000-operation cart test repeatable. A separate array keeps the expected quantity of every ID. After each operation, the test compares quantities, unit count and price with the actual cart. Every 100 operations the program saves and reloads the test store.
+
+The menu test deliberately blocks a temporary save path during checkout. It checks that the file contents, quantity, stock and sales are unchanged. Other checks cover invalid dates, very large quantities, ties, cancelled price edits and the two checkout modes. These are regression checks, not a guarantee against every failure.
